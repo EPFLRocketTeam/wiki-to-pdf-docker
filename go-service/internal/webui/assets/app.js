@@ -515,7 +515,6 @@ async function mountEdit() {
   initImagePreviewDialog();
 
   const editors = await initMonacoEditors();
-  let lastLatex = "";
   let lastZipSessionID = "";
   let lastPDFBlobURL = "";
   const sessionID = queryParam("session_id");
@@ -566,9 +565,8 @@ async function mountEdit() {
         return;
       }
 
-      lastLatex = data.latex || "";
       lastZipSessionID = data.session_id || "";
-      editors.setLatex(lastLatex);
+      editors.setLatex(data.latex || "");
       appendOutput("Convert success. Zip session: " + lastZipSessionID);
     } catch (error) {
       appendOutput("Convert error: " + error);
@@ -582,7 +580,7 @@ async function mountEdit() {
     compileBtn.disabled = true;
     try {
       const response = await postJSON("/generate-pdf", {
-        latex_code: lastLatex || editors.getLatex(),
+      latex_code: editors.getLatex(),
         title: el("title").value || "document",
         asset_session_id: lastZipSessionID
       });
